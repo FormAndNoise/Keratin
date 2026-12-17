@@ -5,7 +5,7 @@ description = "AI-powered Rhino3D MCP bridge — connect Claude to Rhinoceros 3D
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
-    {name = "Aarik W"}
+    {name = "Aarik Wells"}
 ]
 license = {text = "MIT"}
 classifiers = [
@@ -27,8 +27,8 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/aarik/keratin"
-Repository = "https://github.com/aarik/keratin"
+Homepage = "https://github.com/FormAndNoise/Keratin"
+Repository = "https://github.com/FormAndNoise/Keratin"
 
 [project.scripts]
 keratin = "rhino_mcp.server:main"

@@ -1,8 +1,30 @@
-# keratin
+# Keratin
 
-**Connect Claude AI to Rhinoceros 3D.**
+**Connect MCP clients (Claude Desktop, Claude Code, LM Studio) to Rhinoceros 3D 7.**
 
-keratin is a [Model Context Protocol](https://modelcontextprotocol.io) bridge for **Rhino 7**. It lets Claude create geometry, manage layers, run boolean operations, drive Grasshopper, and execute arbitrary RhinoScript — all from a conversation.
+By **Aarik Wells · [Form & Noise](https://github.com/FormAndNoise)**
+
+[![Version](https://img.shields.io/badge/version-0.1.4-2E7D32?style=flat-square)](pyproject.toml)
+[![Rhino 7](https://img.shields.io/badge/Rhino-7%20(IronPython%202.7)-0B0B0B?style=flat-square)](rhino_script.py)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-D45500.svg?style=flat-square)](LICENSE)
+
+## What It Does
+
+Keratin is a [Model Context Protocol](https://modelcontextprotocol.io) bridge for **Rhino 7**. It lets an MCP client inspect documents, create and edit geometry, manage layers, build jewelry blanks, drive Grasshopper, capture viewports, and execute RhinoScript inside a live Rhino session.
+
+## What Works Today
+
+- **195 registered MCP tools** in `v0.1.4` ([`rhino_mcp/rhino_tools.py`](rhino_mcp/rhino_tools.py)): 43 dedicated scene/geometry/jewelry/Grasshopper/code tools, 126 standalone `rs_*` tools, and 26 category catch-all dispatch tools (`rhinoscript_*`).
+- **899 indexed RhinoScriptSyntax functions** across 26 categories in [`rhino_mcp/resources/rhino_script_categories.py`](rhino_mcp/resources/rhino_script_categories.py).
+- **Two transport modes**: Stdio MCP server (`keratin`) for desktop/CLI clients and an optional local FastAPI HTTP/WebSocket server (`keratin-web`).
+- **Packaged distribution**: Configured for PyPI (`pyproject.toml`) and Rhino's Yak package manager (`yak-package/`).
+
+## How It Was Tested
+
+- **Tool registration audit (`v0.1.4`)**: Verified exact tool registration counts against `RhinoTools` in [`rhino_mcp/rhino_tools.py`](rhino_mcp/rhino_tools.py) (195 total tools) and the 899-function catalog in [`rhino_mcp/resources/rhino_script_categories.py`](rhino_mcp/resources/rhino_script_categories.py).
+- **Live Rhino 7 sessions**: Tested interactively against Rhino 7 on Windows using `StartKeratin` over `localhost:9876`, plus connection and error diagnostics via `tools/ops/diagnose_rhino_connection.py` and `tools/ops/log_manager.py`.
+- **Automated test note**: This repository does not include a headless Rhino CI suite because Rhino 7 IronPython commands require a live Rhino instance.
 
 ---
 
@@ -72,11 +94,11 @@ Type `StartKeratin` in the Rhino command line. To stop: `StopKeratin`.
 
 ---
 
-## Tools
+## Tools (`v0.1.4`)
 
-keratin exposes **160+ tools** covering the full RhinoScriptSyntax API. Popular functions are registered as individual tools for easy discovery; the rest are accessible through category-level tools.
+Keratin registers **195 MCP tools** in [`rhino_mcp/rhino_tools.py`](rhino_mcp/rhino_tools.py), backed by an **899-function** Rhino 7 RhinoScriptSyntax index in [`rhino_mcp/resources/rhino_script_categories.py`](rhino_mcp/resources/rhino_script_categories.py). High-frequency functions are registered as standalone tools for direct discovery; the rest are callable through 26 category-level dispatch tools.
 
-### Dedicated tools
+### Dedicated tools (43)
 
 | Category | Tools |
 |----------|-------|
@@ -90,7 +112,7 @@ keratin exposes **160+ tools** covering the full RhinoScriptSyntax API. Popular 
 | **Code** | `execute_rhino_code` `execute_rhinoscript_python_code` |
 | **Discovery** | `list_rhino_commands` `list_rhinoscript_functions` `look_up_RhinoScriptSyntax` |
 
-### Individual RhinoScript tools (90+)
+### Individual RhinoScript tools (126)
 
 High-frequency `rs.*` functions exposed as standalone tools for zero-friction use:
 
@@ -115,7 +137,7 @@ Any `rs.*` function not listed above is still accessible through its category to
 
 `rhinoscript_application` · `rhinoscript_block` · `rhinoscript_curve` · `rhinoscript_dimension` · `rhinoscript_document` · `rhinoscript_geometry` · `rhinoscript_grips` · `rhinoscript_group` · `rhinoscript_hatch` · `rhinoscript_layer` · `rhinoscript_light` · `rhinoscript_line` · `rhinoscript_linetype` · `rhinoscript_material` · `rhinoscript_mesh` · `rhinoscript_object` · `rhinoscript_plane` · `rhinoscript_pointvector` · `rhinoscript_selection` · `rhinoscript_surface` · `rhinoscript_toolbar` · `rhinoscript_transformation` · `rhinoscript_userdata` · `rhinoscript_userinterface` · `rhinoscript_utility` · `rhinoscript_view`
 
-Together these cover all **994 functions** in the Rhino 7 RhinoScriptSyntax API.
+Together with the dedicated and individual `rs_*` tools, these cover all **899 functions** indexed across 26 categories in [`rhino_mcp/resources/rhino_script_categories.py`](rhino_mcp/resources/rhino_script_categories.py) (`v0.1.4`). Arbitrary RhinoScript or RhinoCommon calls outside the index can still be run through `execute_rhino_code` and `execute_rhinoscript_python_code`.
 
 ---
 
@@ -142,7 +164,23 @@ keratin-web --host localhost --port 8000
 | `GET /rhino/strategy` | Get the recommended Rhino creation strategy |
 | `WS /rhino/ws` | WebSocket for streaming command execution |
 
-CORS is restricted to `localhost` origins.
+CORS is restricted to `localhost` / `127.0.0.1` origins (`http://localhost`, `http://127.0.0.1`, `http://localhost:3000`, `http://localhost:8080`).
+
+---
+
+## Security & Local Access
+
+Keratin executes commands directly inside your running Rhino 7 process with your user account's permissions. Read this before enabling it:
+
+- **What an enabled client can do**: Any client connected to `keratin`, `keratin-web`, or the Rhino TCP listener can modify or delete geometry in the active `.3dm` document and run arbitrary IronPython code inside Rhino via `execute_rhino_code` and `execute_rhinoscript_python_code` (which invoke Python `exec()` in `rhino_script.py`). That includes file I/O and OS operations available to IronPython 2.7.
+- **Exposed addresses and ports**:
+  - **Rhino TCP listener (`rhino_script.py`)**: Binds to `localhost:9876` with no built-in authentication. Any local process on your machine can send JSON commands to port `9876` while the listener is active.
+  - **Optional HTTP/WebSocket server (`keratin-web`)**: Defaults to `localhost:8000` (`--host` / `--port`) with no built-in authentication and localhost-only CORS headers.
+- **Recommended precautions**:
+  1. **Keep both services loopback-only**: Never bind `keratin-web` to `0.0.0.0` or forward port `9876` / `8000` over a LAN, VPN, or the public internet.
+  2. **Enable on demand**: Run `StartKeratin` only when actively using an MCP client, and run `StopKeratin` when finished.
+  3. **Work on copies**: Always back up or duplicate important `.3dm` files before letting an AI client edit them.
+  4. **Treat untrusted prompts as untrusted code**: Do not paste untrusted prompts, documents, or external instructions into a client connected to Keratin without reviewing tool calls.
 
 ---
 
@@ -200,6 +238,14 @@ See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and the preserved license
 
 ---
 
-## Disclaimer
+## Role & Development Method
+
+**Aarik Wells · [Form & Noise](https://github.com/FormAndNoise)**
+
+I directed the product design, Rhino 7 workflow requirements, jewelry/CAD tool extensions, packaging, and live Rhino testing for this project. AI systems generated the source code; I do not hand-write the implementation. I test each build inside Rhino 7, log failures, and direct remediation—often using independent cross-model reviews as an extra check, not a guarantee.
+
+## License & Disclaimer
+
+[MIT License](LICENSE) — Copyright (c) 2026 Aarik Wells (Form & Noise). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for upstream MIT and Apache-2.0 notices.
 
 Not affiliated with McNeel & Associates. Use at your own risk. Always work on copies of important files.
