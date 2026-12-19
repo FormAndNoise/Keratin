@@ -232,7 +232,7 @@ Requires a McNeel account. Run `yak login` before your first push.
 keratin builds on:
 
 - [`rhino-mcp`](https://pypi.org/project/reer-rhino-mcp/) by Reer — MIT License
-- [`rhinomcp`](https://github.com/jingcheng-chen/rhinomcp) by Jingcheng Chen — Apache License 2.0
+- [`rhinomcp`](https://github.com/jingcheng-chen/rhinomcp) by Jingcheng Chen — Apache License 2.0 at the incorporated revision (incorporated 2026-03-01, matching upstream Apache 2.0 commits `324669f470`–`97386e2fdc`; upstream later relicensed to MIT on 2026-05-16 in commit `c151c7a251`)
 
 See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and the preserved license texts under `third_party/`.
 

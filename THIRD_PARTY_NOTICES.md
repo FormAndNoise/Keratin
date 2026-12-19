@@ -17,7 +17,8 @@ Their original license texts are preserved in `third_party/`.
 
 - Author: Jingcheng Chen (GitHub: https://github.com/jingcheng-chen)
 - Repository: https://github.com/jingcheng-chen/rhinomcp
-- License: Apache License 2.0 (see `third_party/rhinomcp/LICENSE`)
+- License (incorporated revision, prior to 2026-03-01): Apache License 2.0 (see `third_party/rhinomcp/LICENSE`; matches upstream Apache 2.0 revisions from commit `324669f470` through `97386e2fdc`)
+- Provenance note: Upstream `jingcheng-chen/rhinomcp` later relicensed to MIT on 2026-05-16 (commit `c151c7a251`). Because Keratin incorporated upstream work on 2026-03-01 under Apache License 2.0, Keratin retains the applicable Apache 2.0 license text in `third_party/rhinomcp/LICENSE`.
 
 ## What was changed in this project
 
