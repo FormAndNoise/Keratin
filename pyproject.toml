@@ -7,10 +7,15 @@ requires-python = ">=3.10"
 authors = [
     {name = "Aarik Wells"}
 ]
-license = {text = "MIT"}
+license = "MIT"
+license-files = [
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "third_party/rhino-mcp/LICENSE",
+    "third_party/rhinomcp/LICENSE",
+]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
 keywords = ["rhino", "mcp", "ai", "claude", "cad", "rhinoscript", "grasshopper"]
@@ -35,7 +40,7 @@ keratin = "rhino_mcp.server:main"
 keratin-web = "rhino_mcp.web_server:main"
 
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]

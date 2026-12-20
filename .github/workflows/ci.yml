@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install package and build tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install build
+          pip install -e .
+
+      - name: Run protocol and tool-registration tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build sdist and wheel and verify third-party notices
+        run: |
+          python -m build
+          python - <<'PY'
+          import glob, tarfile, zipfile
+
+          required = [
+              "LICENSE",
+              "THIRD_PARTY_NOTICES.md",
+              "third_party/rhino-mcp/LICENSE",
+              "third_party/rhinomcp/LICENSE",
+          ]
+
+          wheels = glob.glob("dist/*.whl")
+          sdists = glob.glob("dist/*.tar.gz")
+          assert wheels, "No wheel produced"
+          assert sdists, "No sdist produced"
+
+          with zipfile.ZipFile(wheels[0]) as zf:
+              names = zf.namelist()
+              for req in required:
+                  assert any(n.endswith(req) for n in names), f"Missing {req} in wheel: {names}"
+              print("Wheel notices verified:", wheels[0])
+
+          with tarfile.open(sdists[0], "r:gz") as tf:
+              names = tf.getnames()
+              for req in required:
+                  assert any(n.endswith(req) for n in names), f"Missing {req} in sdist: {names}"
+              print("Sdist notices verified:", sdists[0])
+          PY

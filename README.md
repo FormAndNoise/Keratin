@@ -22,9 +22,8 @@ Keratin is a [Model Context Protocol](https://modelcontextprotocol.io) bridge fo
 
 ## How It Was Tested
 
-- **Tool registration audit (`v0.1.4`)**: Verified exact tool registration counts against `RhinoTools` in [`rhino_mcp/rhino_tools.py`](rhino_mcp/rhino_tools.py) (195 total tools) and the 899-function catalog in [`rhino_mcp/resources/rhino_script_categories.py`](rhino_mcp/resources/rhino_script_categories.py).
-- **Live Rhino 7 sessions**: Tested interactively against Rhino 7 on Windows using `StartKeratin` over `localhost:9876`, plus connection and error diagnostics via `tools/ops/diagnose_rhino_connection.py` and `tools/ops/log_manager.py`.
-- **Automated test note**: This repository does not include a headless Rhino CI suite because Rhino 7 IronPython commands require a live Rhino instance.
+- **Automated CI checks**: GitHub Actions ([CI workflow](https://github.com/FormAndNoise/Keratin/actions)) runs [`tests/test_keratin_protocol.py`](tests/test_keratin_protocol.py) (`python -m unittest discover -s tests -v`), verifying exact `v0.1.4` tool registration counts (195 MCP tools, 899 indexed RhinoScriptSyntax functions), loopback NDJSON framing, malformed JSON handling, server error propagation, and disconnect/refusal handling. CI also runs `python -m build` and confirms `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `third_party/*/LICENSE` are bundled in both the sdist and wheel.
+- **Live Rhino 7 sessions**: Tested interactively against Rhino 7 on Windows using `StartKeratin` over `localhost:9876`, plus connection and error diagnostics via `tools/ops/diagnose_rhino_connection.py` and `tools/ops/log_manager.py`. Rhino IronPython execution itself requires a live Rhino 7 instance and is manually verified rather than run in headless CI.
 
 ---
 
