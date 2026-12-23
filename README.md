@@ -1,6 +1,10 @@
+<div align="center">
+
+<img src="brand/keratin_social_preview.png" alt="Keratin Social Preview Banner" width="100%" />
+
 # Keratin
 
-**Connect MCP clients (Claude Desktop, Claude Code, LM Studio) to Rhinoceros 3D 7.**
+### Model Context Protocol bridge connecting Claude and MCP clients to Rhinoceros 3D 7.
 
 By **Aarik Wells · [Form & Noise](https://github.com/FormAndNoise)**
 
@@ -9,9 +13,17 @@ By **Aarik Wells · [Form & Noise](https://github.com/FormAndNoise)**
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-D45500.svg?style=flat-square)](LICENSE)
 
+</div>
+
+---
+
 ## What It Does
 
 Keratin is a [Model Context Protocol](https://modelcontextprotocol.io) bridge for **Rhino 7**. It lets an MCP client inspect documents, create and edit geometry, manage layers, build jewelry blanks, drive Grasshopper, capture viewports, and execute RhinoScript inside a live Rhino session.
+
+<div align="center">
+  <img src="brand/keratin_lockup_dark.png" alt="Keratin Lockup" width="80%" />
+</div>
 
 ## What Works Today
 
